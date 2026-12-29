@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Do'kon</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: var(--tg-theme-bg-color, #fff);
+            --text: var(--tg-theme-text-color, #000);
+            --hint: var(--tg-theme-hint-color, #999);
+            --card: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            --btn: var(--tg-theme-button-color, #2481cc);
+            --btn-text: var(--tg-theme-button-text-color, #fff);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .head {
+            padding: 14px 16px 6px;
+        }
+
+        .head h1 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .head p {
+            margin: 3px 0 0;
+            font-size: 13px;
+            color: var(--hint);
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 16px;
+            scrollbar-width: none;
+        }
+
+        .chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            flex: 0 0 auto;
+            padding: 7px 14px;
+            border-radius: 16px;
+            background: var(--card);
+            font-size: 14px;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chip.on {
+            background: var(--btn);
+            color: var(--btn-text);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 4px 16px 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .card .ph {
+            width: 100%;
+            aspect-ratio: 4/5;
+            object-fit: cover;
+            display: block;
+            background: var(--card);
+        }
+
+        .card .body {
+            padding: 8px 10px 11px;
+        }
+
+        .card .nm {
+            font-size: 13px;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 53px;
+        }
+
+        .card .pr {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .card .detail-link { margin-top:7px; color:var(--btn); font-size:12px; font-weight:600; }
+
+        .card .neg {
+            font-size: 12px;
+            color: var(--btn);
+            margin-top: 5px;
+        }
+
+        .card .act {
+            margin-top: 8px;
+        }
+
+        .card .buy {
+            width: 100%;
+            padding: 9px;
+            border: none;
+            border-radius: 9px;
+            background: var(--btn);
+            color: var(--btn-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .card .buy.added { background:var(--card); color:var(--hint); }
+
+        .card .buy.off {
+            display: none;
+        }
+
+        .card .step {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--btn);
+            border-radius: 9px;
+            padding: 3px;
+        }
+
+        .card .step.on {
+            display: flex;
+        }
+
+        .card .step button {
+            width: 32px;
+            height: 30px;
+            border: none;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, .22);
+            color: var(--btn-text);
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        .card .step span {
+            color: var(--btn-text);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .lb {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 40;
+            display: none;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        .lb.on {
+            display: block;
+        }
+
+        .lb img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            max-width: 100%;
+            max-height: 100%;
+            transform-origin: center;
+            will-change: transform;
+        }
+
+        .lb .close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 2;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .lb .cnt {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255, 255, 255, .75);
+            font-size: 13px;
+        }
+
+        .lb .hint {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255, 255, 255, .55);
+            font-size: 12px;
+        }
+
+        .cartbar {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            z-index: 15;
+            background: var(--btn);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .cartbar.on {
+            display: block;
+        }
+
+        .citem {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--card);
+        }
+
+        .citem img {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .citem .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .citem .nm2 {
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .citem .pr2 {
+            font-size: 13px;
+            color: var(--hint);
+            margin-top: 2px;
+        }
+
+        .qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 6px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .grid {
+            padding-bottom: 80px;
+        }
+
+        .out {
+            opacity: .45;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--hint);
+            font-size: 14px;
+        }
+
+        /* Mahsulot sahifasi */
+        .page {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 10;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .page.on {
+            display: block;
+        }
+
+        .slider {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+
+        .slider::-webkit-scrollbar {
+            display: none;
+        }
+
+        .slider img {
+            flex: 0 0 100%;
+            aspect-ratio: 1;
+            object-fit: contain;
+            background: var(--card);
+        }
+
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 0;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--hint);
+            opacity: .35;
+        }
+
+        .dot.on {
+            opacity: 1;
+        }
+
+        .detail {
+            padding: 4px 16px 100px;
+        }
+
+        .detail h2 {
+            margin: 6px 0 10px;
+            font-size: 18px;
+        }
+
+        .detail .price {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .detail .desc {
+            margin-top: 14px;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+        }
+
+        .specs {
+            display: grid;
+            gap: 8px;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            border-bottom: 1px solid var(--card);
+            padding-bottom: 7px;
+        }
+
+        .spec-row span:first-child { color: var(--hint); }
+
+        .detail-layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,.8fr); gap:22px; max-width:1440px; margin:0 auto; padding:20px; }
+        .page-close { display:block; max-width:1440px; margin:12px auto 0; padding:8px 12px; border:0; background:transparent; color:var(--btn); font-size:15px; font-weight:600; cursor:pointer; }
+        .viewer-panel,.product-info { min-width:0; background:var(--bg); border:1px solid var(--card); border-radius:18px; padding:18px; }
+        .preview-title { margin:0 0 5px; font-size:19px; font-weight:700; }
+        .preview-note { margin:0 0 14px; color:var(--hint); font-size:13px; }
+        #cageCanvas { position:relative; height:min(60vh,560px); min-height:330px; overflow:hidden; border-radius:14px; background:linear-gradient(180deg,#f5f8f6,#e7eeea); touch-action:none; }
+        #cageRenderer { display:block; width:100%; height:100%; }
+        .part-toggles,.view-presets { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+        .part-toggles button,.view-presets button { min-height:38px; border:1px solid var(--card); border-radius:11px; padding:8px 11px; color:var(--text); background:var(--card); font-size:12px; font-weight:600; }
+        .part-toggles button.off { opacity:.5; text-decoration:line-through; }
+        .view-presets button.on { background:var(--btn); color:var(--btn-text); border-color:var(--btn); }
+        .photo-stage { position:relative; height:190px; overflow:hidden; border-radius:12px; background:#f1f3f2; touch-action:pan-y; }
+        .photo-stage img { display:block; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none; cursor:grab; }
+        .photo-stage img:active { cursor:grabbing; }
+        .photo-arrow { position:absolute; top:50%; transform:translateY(-50%); width:42px; height:42px; border:0; border-radius:50%; background:rgba(20,30,26,.68); color:#fff; font-size:25px; z-index:1; }
+        .photo-arrow.prev { left:12px; } .photo-arrow.next { right:12px; }
+        .photo-count { position:absolute; right:12px; bottom:12px; padding:6px 10px; border-radius:16px; background:rgba(20,30,26,.68); color:#fff; font-size:12px; }
+        .photo-thumbs { display:flex; gap:8px; overflow-x:auto; padding:10px 1px 2px; }
+        .photo-thumb { flex:0 0 64px; width:64px; height:54px; object-fit:cover; border:2px solid transparent; border-radius:9px; background:var(--card); cursor:pointer; }
+        .photo-thumb.on { border-color:var(--btn); }
+        .rotate-hint { color:var(--hint); font-size:12px; margin:10px 2px 0; }
+        .gallery-title { margin:18px 0 8px; font-size:14px; font-weight:600; }
+        .product-info .detail { padding:0 0 18px; }
+        .product-info .detail h2 { font-size:24px; margin:4px 0 12px; }
+        .product-info .detail .price { font-size:24px; }
+        .product-add { width:100%; margin-top:18px; }
+        .contact-card { max-width:1440px; margin:0 auto 18px; padding:16px; border:1px solid var(--card); border-radius:16px; background:var(--bg); }
+        .contact-card h2 { margin:0 0 10px; font-size:17px; }
+        .contact-line { display:flex; align-items:flex-start; gap:10px; margin:8px 0; color:var(--hint); font-size:14px; line-height:1.45; }
+        .contact-line a { color:var(--btn); font-weight:650; text-decoration:none; }
+        .delivery-help { margin:8px 0 12px; font-size:12px; color:var(--hint); line-height:1.45; }
+        .location-button { width:100%; margin-bottom:8px; padding:11px; border:1px solid var(--card); border-radius:10px; color:var(--text); background:var(--card); font-size:14px; font-weight:600; }
+
+        /* Buyurtma formasi */
+        .sheet {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            z-index: 20;
+            display: none;
+        }
+
+        .sheet.on {
+            display: block;
+        }
+
+        .sheet .inner {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg);
+            border-radius: 16px 16px 0 0;
+            padding: 18px 16px 24px;
+        }
+
+        .sheet h3 {
+            margin: 0 0 14px;
+            font-size: 17px;
+        }
+
+        .sheet input, .sheet textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--card);
+            background: var(--card);
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .sheet textarea {
+            min-height: 64px;
+            resize: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: var(--btn);
+            color: var(--btn-text);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+        }
+
+        .link {
+            display: block;
+            text-align: center;
+            margin-top: 10px;
+            color: var(--hint);
+            font-size: 14px;
+            background: none;
+            border: none;
+            width: 100%;
+        }
+
+        .chips {
+            display: none;
+        }
+
+        @media (max-width: 760px) {
+            .detail-layout { display:block; padding:10px; }
+            .viewer-panel,.product-info { padding:14px; border-radius:15px; }
+            .product-info { margin-top:10px; }
+            .part-toggles { grid-template-columns:1fr 1fr 1fr; gap:6px; }
+            .part-toggles button { padding:7px 4px; font-size:11px; }
+            .product-info .detail h2 { font-size:20px; }
+        }
+        @media (max-width: 600px) {
+            .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding-left:10px; padding-right:10px; }
+            .card .ph { aspect-ratio:3/4; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="head">
+        <h1 id="shopTitle">Yuklanmoqda...</h1>
+        <p id="shopWelcome"></p>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">Mahsulot topilmadi</div>
+</div>
+
+<button class="cartbar" id="cartbar"></button>
+
+<div class="page" id="page">
+    <button class="page-close" id="pageClose" type="button">← Katalogga qaytish</button>
+    <div class="detail-layout">
+        <section class="viewer-panel">
+            <div class="preview-title">3D model</div>
+            <p class="preview-note" id="previewNote">Model admin kiritgan o‘lcham va xonalar sonidan tuziladi.</p>
+            <div id="cageCanvas"><canvas id="cageRenderer" aria-label="Qo‘y katagining aylantiriladigan uch o‘lchamli modeli"></canvas></div>
+            <div class="part-toggles">
+                <button type="button" data-part="front">Old panjara</button>
+                <button type="button" data-part="dividers">Ichki to‘siqlar</button>
+                <button type="button" data-part="trough">Oxurlar</button>
+            </div>
+            <div class="view-presets">
+                <button type="button" data-view="default" class="on">Standart</button>
+                <button type="button" data-view="top">Tepadan</button>
+                <button type="button" data-view="front">Old tomondan</button>
+            </div>
+            <p class="rotate-hint">Aylantirish: torting · Yaqinlashtirish: g‘ildirak yoki ikki barmoq</p>
+            <div class="gallery-title">Haqiqiy mahsulot rasmlari</div>
+            <p class="preview-note">Admin yuklagan burchaklar quyida ko‘rinadi; ular 3D model shaklini o‘zidan yasamaydi.</p>
+            <div class="photo-stage" id="photoStage">
+                <button class="photo-arrow prev" id="photoPrev" type="button" aria-label="Oldingi ko‘rinish">‹</button>
+                <img id="viewerImage" alt="Qo‘y katagining tanlangan ko‘rinishi" draggable="false">
+                <button class="photo-arrow next" id="photoNext" type="button" aria-label="Keyingi ko‘rinish">›</button>
+                <div class="photo-count" id="photoCount"></div>
+            </div>
+            <div class="photo-thumbs" id="photoThumbs"></div>
+            <p class="rotate-hint">Admin rasmlarni albomga old tomondan boshlab ketma-ket joylaydi. Tepa ko‘rinishi bo‘lsa, uni ham albomga qo‘shadi.</p>
+        </section>
+        <section class="product-info">
+            <div class="detail">
+                <h2 id="pName"></h2>
+                <div class="price" id="pPrice"></div>
+                <div class="specs" id="pSpecs"></div>
+                <div class="desc" id="pDesc"></div>
+                <button class="btn product-add" id="productAddButton" type="button">Savatga qo‘shish</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="contact-card" id="shopContact">
+    <h2>Manzil va aloqa</h2>
+    <div class="contact-line"><span>📍</span><span id="shopAddress">Manzil yuklanmoqda...</span></div>
+    <div class="contact-line"><span>📞</span><a id="shopPhone" href="#">Telefon yuklanmoqda...</a></div>
+</section>
+
+<div class="sheet" id="sheet">
+    <div class="inner">
+        <h3 id="sheetTitle">Buyurtma berish</h3>
+        <div id="cartList" style="max-height:38vh; overflow-y:auto; margin-bottom:12px;"></div>
+        <input id="fName" placeholder="Ismingiz">
+        <input id="fPhone" placeholder="Telefon: 901234567" inputmode="tel">
+        <div style="font-size:12px; color:var(--hint); margin:-4px 0 10px 2px;">
+            Bog'lanish uchun ishlaydigan raqamni kiriting
+        </div>
+        <input id="fAddress" placeholder="Yetkazish manzili (ixtiyoriy)">
+        <button class="location-button" id="fLocation" type="button">📍 Joriy lokatsiyani yuborish</button>
+        <div class="delivery-help" id="deliveryHelp">Yetkazish narxini admin manzilni ko‘rib kelishadi.</div>
+        <textarea id="fNote" placeholder="Izoh (ixtiyoriy)"></textarea>
+        <button class="btn" id="fSend">Yuborish</button>
+        <button class="link" id="fCancel">Bekor qilish</button>
+    </div>
+</div>
+
+<div class="lb" id="lb">
+    <button class="close" id="lbClose">✕</button>
+    <img id="lbImg">
+    <div class="hint" id="lbHint">Kattalashtirish uchun ikki marta bosing</div>
+    <div class="cnt" id="lbCnt"></div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    let currentCategory = null;
+    let currentProduct = null;
+    let productPhotos = [];
+    let productPhotoIndex = 0;
+    let shopOrigin = null;
+    let deliveryPoint = null;
+
+    function renderProductPhotos() {
+        const image = document.getElementById('viewerImage');
+        image.src = productPhotos[productPhotoIndex] || '';
+        document.getElementById('photoCount').textContent = productPhotos.length
+                ? (productPhotoIndex + 1) + ' / ' + productPhotos.length : 'Rasm yo‘q';
+        document.getElementById('photoPrev').hidden = productPhotos.length < 2;
+        document.getElementById('photoNext').hidden = productPhotos.length < 2;
+        const thumbs = document.getElementById('photoThumbs');
+        thumbs.replaceChildren();
+        productPhotos.forEach((url, index) => {
+            const thumb = document.createElement('img');
+            thumb.className = 'photo-thumb' + (index === productPhotoIndex ? ' on' : '');
+            thumb.src = url;
+            thumb.alt = 'Ko‘rinish ' + (index + 1);
+            thumb.onclick = () => { productPhotoIndex = index; renderProductPhotos(); };
+            thumbs.appendChild(thumb);
+        });
+    }
+
+    function setProductPhotos(images) {
+        productPhotos = Array.isArray(images) ? images : [];
+        productPhotoIndex = 0;
+        renderProductPhotos();
+    }
+
+    function stepProductPhoto(direction) {
+        if (productPhotos.length < 2) return;
+        productPhotoIndex = (productPhotoIndex + direction + productPhotos.length) % productPhotos.length;
+        renderProductPhotos();
+    }
+
+    document.getElementById('photoPrev').onclick = () => stepProductPhoto(-1);
+    document.getElementById('photoNext').onclick = () => stepProductPhoto(1);
+    let photoDragStart = null;
+    document.getElementById('photoStage').addEventListener('pointerdown', event => {
+        if (event.target.closest('button')) return;
+        photoDragStart = event.clientX;
+    });
+    document.getElementById('photoStage').addEventListener('pointerup', event => {
+        if (photoDragStart == null) return;
+        const delta = event.clientX - photoDragStart;
+        photoDragStart = null;
+        if (Math.abs(delta) > 35) stepProductPhoto(delta < 0 ? 1 : -1);
+    });
+    document.getElementById('photoStage').addEventListener('pointercancel', () => photoDragStart = null);
+
+    const money = v => {
+        if (v == null) return null;
+        const n = Math.round(Number(v));
+        if (!isFinite(n)) return null;
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+    };
+
+    async function api(path, opts) {
+        const res = await fetch('/api' + path, opts);
+        if (!res.ok) throw new Error((await res.json()).error || 'Xatolik');
+        return res.json();
+    }
+
+    async function loadShop() {
+        const shop = await api('/shop');
+        shopOrigin = shop.latitude != null && shop.longitude != null
+                ? {latitude: Number(shop.latitude), longitude: Number(shop.longitude)} : null;
+        document.getElementById('shopTitle').textContent = shop.title;
+        document.getElementById('shopWelcome').textContent = shop.welcomeText || '';
+        document.getElementById('shopAddress').textContent = shop.address || 'Manzilni telefon orqali aniqlashtiring.';
+        const phoneLink = document.getElementById('shopPhone');
+        const phoneDigits = (shop.phone || '').replace(/\D/g, '');
+        phoneLink.textContent = shop.phone || 'Telefon raqami kiritilmagan';
+        phoneLink.href = phoneDigits ? 'tel:+' + phoneDigits : '#';
+
+        const chips = document.getElementById('chips');
+        chips.innerHTML = '';
+        addChip(chips, 'Hammasi', null, true);
+        shop.categories.forEach(c => addChip(chips, c.name, c.id, false));
+    }
+
+    function addChip(box, label, id, active) {
+        const b = document.createElement('button');
+        b.className = 'chip' + (active ? ' on' : '');
+        b.textContent = label;
+        b.onclick = () => {
+            document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+            b.classList.add('on');
+            currentCategory = id;
+            loadProducts();
+        };
+        box.appendChild(b);
+    }
+
+    async function loadProducts() {
+        const q = currentCategory ? '?categoryId=' + currentCategory : '';
+        const data = await api('/products' + q);
+        const grid = document.getElementById('grid');
+        const empty = document.getElementById('empty');
+
+        grid.innerHTML = '';
+        empty.style.display = data.items.length ? 'none' : 'block';
+
+        data.items.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'card' + (p.inStock ? '' : ' out');
+
+            let priceHtml = '';
+            if (!p.inStock) priceHtml = '<div class="neg">Tugagan</div>';
+            else if (p.price != null) priceHtml = '<div class="pr">' + money(p.price) + '</div>';
+
+            const actHtml = p.inStock
+                ? '<div class="act">' +
+                '<button class="buy">Savatga</button>' +
+                '<div class="step">' +
+                '<button data-d="-1">−</button><span>0</span><button data-d="1">+</button>' +
+                '</div>' +
+                '</div>'
+                : '';
+
+            el.innerHTML =
+                '<img class="ph" src="' + (p.imageUrl || '') + '" loading="lazy">' +
+                '<div class="body">' +
+                '<div class="nm">' + esc(p.name) + '</div>' +
+                '<div class="detail-link">Tafsilotlar va 3D ko‘rinish →</div>' + priceHtml + actHtml +
+                '</div>';
+
+            bindCard(el, p);
+            grid.appendChild(el);
+        });
+    }
+
+    function esc(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    let cart = [];
+
+    function cartCount() {
+        return cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function cartTotal() {
+        return cart.reduce((s, i) => s + (i.price ? i.price * i.qty : 0), 0);
+    }
+
+    function renderCartBar() {
+        const bar = document.getElementById('cartbar');
+        const n = cartCount();
+        if (n === 0) {
+            bar.classList.remove('on');
+            return;
+        }
+        const t = cartTotal();
+        bar.textContent = 'Savat (' + n + ')' + (t > 0 ? ' — ' + money(t) : '');
+        bar.classList.add('on');
+    }
+
+    function addToCart(p) {
+        if (!p.variantId) {
+            tg.showAlert("Bu muhsulotni hozir buyurtma qilib bo'lmaydi");
+            return
+        }
+        const found = cart.find(i => i.variantId === p.variantId);
+        if (found) found.qty++;
+        else cart.push({
+            variantId: p.variantId, name: p.name, price: p.price,
+            imageUrl: p.imageUrl, qty: 1
+        });
+        renderCartBar();
+        syncProductAddButton();
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    }
+
+    function changeQty(vid, delta) {
+        const i = cart.find(x => x.variantId === vid);
+        if (!i) return;
+        i.qty += delta;
+        if (i.qty < 1) cart = cart.filter(x => x.variantId !== vid);
+        renderCartBar();
+        syncProductAddButton();
+        if (document.getElementById('sheet').classList.contains('on')) renderCartList();
+    }
+
+    function syncProductAddButton() {
+        const button = document.getElementById('productAddButton');
+        if (!button) return;
+        const variant = currentProduct && currentProduct.variants && currentProduct.variants[0];
+        if (!variant) {
+            button.disabled = true;
+            button.textContent = 'Hozir buyurtma qilib bo‘lmaydi';
+            return;
+        }
+        button.disabled = false;
+        const item = cart.find(i => i.variantId === variant.id);
+        button.textContent = item ? 'Savatda ' + item.qty + ' dona · yana qo‘shish' : 'Savatga qo‘shish';
+    }
+
+    function syncAllCards() {
+        document.querySelectorAll('.card').forEach(el => {
+            if (el._sync) el._sync();
+        });
+    }
+
+    function renderCartList() {
+        const box = document.getElementById('cartList');
+        box.innerHTML = '';
+        cart.forEach(i => {
+            const row = document.createElement('div');
+            row.className = 'citem';
+            row.innerHTML =
+                '<img src="' + (i.imageUrl || '') + '">' +
+                '<div class="info"><div class="nm2">' + esc(i.name) + '</div>' +
+                '<div class="pr2">' + (i.price ? money(i.price) : 'Narx kelishiladi') + '</div></div>' +
+                '<div class="qty"><button data-d="-1">−</button><span>' + i.qty +
+                '</span><button data-d="1">+</button></div>';
+            row.querySelectorAll('.qty button').forEach(b => {
+                b.onclick = () => changeQty(i.variantId, +b.dataset.d);
+            });
+            box.appendChild(row);
+        });
+        if (cart.length === 0) closeSheet();
+    }
+
+    function closeSheet() {
+        document.getElementById('sheet').classList.remove('on');
+    }
+
+    document.getElementById('cartbar').onclick = () => {
+        if (cart.length === 0) return;
+        renderCartList();
+        document.getElementById('sheetTitle').textContent =
+            'Buyurtma (' + cart.length + ' xil, ' + cartCount() + ' dona)';
+        openSheet();
+    };
+
+    document.getElementById('fCancel').onclick = closeSheet;
+
+    function distanceKm(a, b) {
+        const rad = n => n * Math.PI / 180;
+        const dLat = rad(b.latitude - a.latitude), dLon = rad(b.longitude - a.longitude);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+        return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+
+    function updateDeliveryHelp() {
+        const help = document.getElementById('deliveryHelp');
+        if (deliveryPoint && shopOrigin) {
+            help.textContent = 'Do‘kongacha taxminiy to‘g‘ri chiziq masofasi: ' + distanceKm(shopOrigin, deliveryPoint).toFixed(1) + ' km. Yetkazish narxini admin manzilni ko‘rib kelishadi.';
+        } else if (deliveryPoint) {
+            help.textContent = 'Lokatsiya olindi. Yetkazish masofasi va narxini admin aniqlashtiradi.';
+        } else {
+            help.textContent = 'Yetkazish narxini admin manzilni ko‘rib kelishadi.';
+        }
+    }
+
+    document.getElementById('fAddress').addEventListener('input', () => {
+        if (deliveryPoint) {
+            deliveryPoint = null;
+            updateDeliveryHelp();
+        }
+    });
+
+    document.getElementById('fLocation').onclick = async () => {
+        const button = document.getElementById('fLocation');
+        button.disabled = true;
+        try {
+            let point;
+            const manager = tg.LocationManager;
+            if (manager && manager.init && manager.getLocation) {
+                await new Promise(resolve => manager.init(resolve));
+                point = await new Promise(resolve => manager.getLocation(resolve));
+            } else if (navigator.geolocation) {
+                point = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(
+                    position => resolve({latitude:position.coords.latitude, longitude:position.coords.longitude}),
+                    reject, {enableHighAccuracy:true, timeout:12000, maximumAge:60000}
+                ));
+            } else throw new Error('Bu qurilmada lokatsiya olish qo‘llanmaydi');
+            if (!point || point.latitude == null || point.longitude == null) throw new Error('Lokatsiya yuborilmadi');
+            deliveryPoint = {latitude:Number(point.latitude), longitude:Number(point.longitude)};
+            document.getElementById('fAddress').value = 'Lokatsiya xaritada yuborildi';
+            updateDeliveryHelp();
+        } catch (error) {
+            tg.showAlert('Lokatsiyani olib bo‘lmadi. Manzilni matn bilan kiriting.');
+        } finally {
+            button.disabled = false;
+        }
+    };
+
+    function bindCard(el, p) {
+        el.onclick = event => {
+            if (event.target.closest('button')) return;
+            openProduct(p.id);
+        };
+
+        const buy = el.querySelector('.buy');
+        if (!buy) return;                    // tugagan mahsulot
+
+        const step = el.querySelector('.step');
+        const num = step.querySelector('span');
+
+        function sync() {
+            const item = cart.find(i => i.variantId === p.variantId);
+            const q = item ? item.qty : 0;
+            num.textContent = q;
+            step.classList.toggle('on', q > 0);
+            buy.classList.toggle('off', q > 0);
+        }
+
+        buy.onclick = e => {
+            e.stopPropagation();
+            addToCart(p);
+            sync();
+        };
+        step.querySelectorAll('button').forEach(b => {
+            b.onclick = e => {
+                e.stopPropagation();
+                changeQty(p.variantId, +b.dataset.d);
+                sync();
+            };
+        });
+
+        el._sync = sync;
+        sync();
+    }
+
+    let lbList = [], lbI = 0, sc = 1, tx = 0, ty = 0;
+    let pStart = 0, sStart = 1, dragging = false, lastX = 0, lastY = 0, lastTap = 0;
+
+    const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
+
+    function apply() {
+        lbImg.style.transform =
+            `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${sc})`;
+    }
+
+    function showAt(i) {
+        lbI = i;
+        sc = 1;
+        tx = 0;
+        ty = 0;
+        lbImg.src = lbList[i];
+        document.getElementById('lbCnt').textContent =
+            lbList.length > 1 ? (i + 1) + ' / ' + lbList.length : '';
+        apply();
+    }
+
+    async function openLightbox(productId) {
+        const p = await api('/products/' + productId);
+        lbList = p.images;
+        if (!lbList.length) return;
+        showAt(0);
+        lb.classList.add('on');
+        tg.BackButton.show();
+        tg.BackButton.onClick(closeLightbox);
+        setTimeout(() => document.getElementById('lbHint').style.opacity = 0, 2500);
+    }
+
+    function closeLightbox() {
+        lb.classList.remove('on');
+        tg.BackButton.hide();
+    }
+
+    document.getElementById('lbClose').onclick = closeLightbox;
+
+    const dist = t =>
+        Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    lb.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+            pStart = dist(e.touches);
+            sStart = sc;
+            dragging = false;
+        } else if (e.touches.length === 1) {
+            const now = Date.now();
+            if (now - lastTap < 300) {                 // ikki marta bosish
+                if (sc > 1) {
+                    sc = 1;
+                    tx = 0;
+                    ty = 0;
+                } else sc = 2.5;
+                apply();
+            }
+            lastTap = now;
+            dragging = true;
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+        }
+    }, {passive: false});
+
+    lb.addEventListener('touchmove', e => {
+        e.preventDefault();
+        if (e.touches.length === 2) {
+            sc = Math.min(5, Math.max(1, sStart * dist(e.touches) / pStart));
+            if (sc === 1) {
+                tx = 0;
+                ty = 0;
+            }
+            apply();
+        } else if (dragging && sc > 1) {
+            tx += e.touches[0].clientX - lastX;
+            ty += e.touches[0].clientY - lastY;
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+            apply();
+        }
+    }, {passive: false});
+
+    lb.addEventListener('touchend', e => {
+        // zoomsiz holatda chapga/o'ngga surish → keyingi rasm
+        if (sc === 1 && dragging && e.changedTouches.length === 1) {
+            const dx = e.changedTouches[0].clientX - lastX;
+            if (Math.abs(dx) > 60 && lbList.length > 1) {
+                showAt((lbI + (dx < 0 ? 1 : -1) + lbList.length) % lbList.length);
+            }
+        }
+        dragging = false;
+    });
+
+
+    async function openProduct(id) {
+        const p = await api('/products/' + id);
+        currentProduct = p;
+
+        setProductPhotos(p.images);
+
+        document.getElementById('pName').textContent = p.name;
+        document.getElementById('pDesc').textContent = p.description || '';
+
+        const v = p.variants[0];
+        syncProductAddButton();
+        window.dispatchEvent(new CustomEvent('cage-product-changed', {detail: {attributes: v ? v.attributes : {}, name: p.name}}));
+        const specs = document.getElementById('pSpecs');
+        specs.replaceChildren();
+        if (v && v.attributes) {
+            Object.entries(v.attributes).forEach(([key, value]) => {
+                const row = document.createElement('div');
+                row.className = 'spec-row';
+                const label = document.createElement('span');
+                label.textContent = key;
+                const detail = document.createElement('span');
+                detail.textContent = value;
+                row.append(label, detail);
+                specs.appendChild(row);
+            });
+        }
+        const priceBox = document.getElementById('pPrice');
+        if (p.negotiable) priceBox.textContent = 'Kelishiladi';
+        else if (v && v.price != null) priceBox.textContent = money(v.price);
+        else priceBox.textContent = "Narxni so'rang";
+
+        document.getElementById('page').classList.add('on');
+
+        tg.BackButton.show();
+        tg.BackButton.onClick(closeProduct);
+        tg.MainButton.setText('Buyurtma berish');
+        tg.MainButton.show();
+        tg.MainButton.onClick(openSheet);
+    }
+
+    function closeProduct() {
+        document.getElementById('page').classList.remove('on');
+        tg.BackButton.hide();
+        tg.MainButton.hide();
+        currentProduct = null;
+    }
+
+    document.getElementById('pageClose').onclick = closeProduct;
+    document.getElementById('productAddButton').onclick = () => {
+        if (!currentProduct) return;
+        const v = currentProduct.variants && currentProduct.variants[0];
+        if (!v) return;
+        addToCart({variantId:v.id, name:currentProduct.name, price:v.price, imageUrl:currentProduct.images && currentProduct.images[0]});
+    };
+
+    function openSheet() {
+        document.getElementById('sheet').classList.add('on');
+
+        const u = currentUser();
+        if (!u) return;
+        const nameInput = document.getElementById('fName');
+        if (!nameInput.value) {
+            nameInput.value = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        }
+        if (!document.getElementById('fPhone').value) {
+            fillPhoneFromServer();
+        }
+    }
+
+    document.getElementById('fSend').onclick = async () => {
+        const raw = document.getElementById('fPhone').value.replace(/\D/g, '');
+        const phone = raw.startsWith('998') && raw.length === 12 ? raw.slice(3) : raw;
+        if (phone.length !== 9) {
+            tg.showAlert("Telefon raqamni to'liq kiriting: 901234567");
+            return;
+        }
+        if (cart.length === 0) {
+            tg.showAlert("Savat bo'sh");
+            return;
+        }
+
+        const btn = document.getElementById('fSend');
+        btn.disabled = true;
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+
+        try {
+            await api('/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(u ? {'X-Telegram-User-Id': String(u.id)} : {})
+                },
+                body: JSON.stringify({
+                    fullName: document.getElementById('fName').value.trim(),
+                    phone: phone,
+                    deliveryAddress: document.getElementById('fAddress').value.trim(),
+                    deliveryLatitude: deliveryPoint ? deliveryPoint.latitude : null,
+                    deliveryLongitude: deliveryPoint ? deliveryPoint.longitude : null,
+                    note: document.getElementById('fNote').value.trim(),
+                    items: cart.map(i => ({variantId: i.variantId, qty: i.qty}))
+                })
+            });
+
+            cart = [];
+            renderCartBar();
+            syncAllCards();
+            closeSheet();
+            tg.showAlert("Buyurtmangiz qabul qilindi. Tez orada bog'lanamiz.");
+            document.getElementById('fNote').value = '';
+            document.getElementById('fAddress').value = '';
+            deliveryPoint = null;
+            updateDeliveryHelp();
+
+        } catch (e) {
+            tg.showAlert('Xatolik: ' + e.message);
+        } finally {
+            btn.disabled = false;
+        }
+    };
+
+    loadShop().then(loadProducts).catch(e =>
+        document.getElementById('shopTitle').textContent = 'Xatolik: ' + e.message
+    );
+
+    function currentUser() {
+        return tg.initDataUnsafe && tg.initDataUnsafe.user;
+    }
+
+    async function fillPhoneFromServer() {
+        const u = currentUser();
+        if (!u) return false;
+        try {
+            const me = await api('/me?tgUserId=' + u.id);
+            if (me.phone) {
+                document.getElementById('fPhone').value = me.phone;
+                return true;
+            }
+        } catch (e) {
+        }
+        return false;
+    }
+</script>
+
+
+<script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
+    import * as THREE from 'three';
+    import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+    const host=document.getElementById('cageCanvas');
+    const canvas=document.getElementById('cageRenderer');
+    const scene=new THREE.Scene(); scene.background=new THREE.Color('#eaf0ec');
+    const camera=new THREE.PerspectiveCamera(38,1,.05,150);
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.shadowMap.enabled=true; renderer.outputColorSpace=THREE.SRGBColorSpace;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x56645b,2));
+    const sun=new THREE.DirectionalLight(0xffffff,2.5); sun.position.set(-5,10,7); scene.add(sun);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({color:'#dfe6e1',roughness:1}));
+    ground.rotation.x=-Math.PI/2; ground.position.y=-.47; scene.add(ground);
+    const cage=new THREE.Group(); scene.add(cage);
+    const parts={};
+    const steel=new THREE.MeshStandardMaterial({color:'#303a3f',metalness:.58,roughness:.42});
+    const troughMat=new THREE.MeshStandardMaterial({color:'#536b7b',metalness:.22,roughness:.62});
+    const woodColors=['#9d6747','#a97250','#8f5d40'];
+    const controls=new OrbitControls(camera,renderer.domElement);
+    controls.enableDamping=true; controls.dampingFactor=.075;
+    controls.minPolarAngle=.025; controls.maxPolarAngle=Math.PI/2;
+    controls.minDistance=1.5; controls.maxDistance=80;
+    const dims={length:4.8,width:2.4,height:1.7,rooms:4};
+
+    function parseDimension(value){
+        if(!value)return null;
+        const match=String(value).replace(',','.').match(/\d+(?:\.\d+)?/);
+        if(!match)return null;
+        let n=Number(match[0]); const text=String(value).toLowerCase();
+        if(/\bmm\b/.test(text))n/=1000;
+        else if(/\b(cm|sm)\b/.test(text))n/=100;
+        else if(!/\bm\b/.test(text)&&n>25)n/=100;
+        return n>0?n:null;
+    }
+    function group(name){const g=new THREE.Group();g.name=name;parts[name]=g;cage.add(g);return g;}
+    function beam(parent,a,b,thickness=.065,material=steel){
+        const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b);
+        const direction=new THREE.Vector3().subVectors(end,start);
+        const mesh=new THREE.Mesh(new THREE.BoxGeometry(direction.length(),thickness,thickness),material);
+        mesh.position.copy(start).add(end).multiplyScalar(.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),direction.normalize());
+        mesh.castShadow=true;parent.add(mesh);
+    }
+    function box(parent,size,position,material){
+        const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material);
+        mesh.position.set(...position);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
+    }
+    function clearCage(){
+        while(cage.children.length){
+            const child=cage.children[0];cage.remove(child);
+            child.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+        }
+        Object.keys(parts).forEach(key=>delete parts[key]);
+    }
+    function buildCage(){
+        clearCage();
+        const {length,width,height,rooms}=dims;
+        const x0=-length/2,x1=length/2,z0=-width/2,z1=width/2,base=.12,top=height;
+        const frame=group('frame');
+        [[x0,z0,x1,z0],[x0,z1,x1,z1]].forEach(([a,b,c,d])=>{
+            beam(frame,[a,base,b],[c,base,d]);beam(frame,[a,top,b],[c,top,d]);
+        });
+        [[x0,z0,x0,z1],[x1,z0,x1,z1]].forEach(([a,b,c,d])=>{
+            beam(frame,[a,base,b],[c,base,d]);beam(frame,[a,top,b],[c,top,d]);
+        });
+        [x0,x1].forEach(x=>[z0,z1].forEach(z=>beam(frame,[x,base,z],[x,top,z],.085)));
+        for(let i=0;i<7;i++){
+            const z=z0+.07+(width-.14)*i/7;
+            const mat=new THREE.MeshStandardMaterial({color:woodColors[i%woodColors.length],roughness:.9});
+            box(frame,[length*.91,.055,(width-.14)/7-.018],[0,.075,z+(width-.14)/14],mat);
+        }
+        const supports=group('supports');
+        [x0+.12,x1-.12].forEach(x=>[z0+.12,z1-.12].forEach(z=>beam(supports,[x,-.43,z],[x,base,z],.085)));
+        [z0,z1].forEach(z=>{beam(supports,[x0+.18,base,z],[0,-.38,z],.06);beam(supports,[0,-.38,z],[x1-.18,base,z],.06);});
+        const front=group('front');
+        [.42,.82,1.22].filter(y=>y<top-.12).forEach(y=>beam(front,[x0,y,z1],[x1,y,z1],.055));
+        for(let i=0;i<=rooms;i++){
+            const x=x0+length*i/rooms;
+            beam(front,[x,base,z1],[x,top,z1],.055);beam(front,[x,base,z0],[x,top,z0],.05);
+        }
+        [.42,.82,1.22].filter(y=>y<top-.12).forEach(y=>{
+            beam(front,[x0,y,z0],[x1,y,z0],.05);
+            beam(front,[x0,y,z0],[x0,y,z1],.055);
+            beam(front,[x1,y,z0],[x1,y,z1],.055);
+        });
+        const dividers=group('dividers');
+        for(let i=1;i<rooms;i++){
+            const x=x0+length*i/rooms;
+            beam(dividers,[x,base,z0],[x,base,z1],.055);beam(dividers,[x,top,z0],[x,top,z1],.055);
+            [z0,z1].forEach(z=>beam(dividers,[x,base,z],[x,top,z],.055));
+            [.5,.95].filter(y=>y<top-.12).forEach(y=>beam(dividers,[x,y,z0],[x,y,z1],.045));
+        }
+        const trough=group('trough'),cell=length/rooms;
+        for(let i=0;i<rooms;i++){
+            const xa=x0+i*cell+cell*.06,xb=x0+(i+1)*cell-cell*.06,center=(xa+xb)/2;
+            const frontZ=z1+.16,backZ=z1+.56,bottom=.18,rim=.54;
+            box(trough,[xb-xa,.05,backZ-frontZ],[center,bottom,(frontZ+backZ)/2],troughMat);
+            box(trough,[xb-xa,.36,.045],[center,(bottom+rim)/2,frontZ],troughMat);
+            box(trough,[xb-xa,.36,.045],[center,(bottom+rim)/2,backZ],troughMat);
+            box(trough,[.045,.36,backZ-frontZ],[xa,(bottom+rim)/2,(frontZ+backZ)/2],troughMat);
+            box(trough,[.045,.36,backZ-frontZ],[xb,(bottom+rim)/2,(frontZ+backZ)/2],troughMat);
+        }
+        Object.entries(parts).forEach(([key,g])=>{g.visible=true;const button=document.querySelector('[data-part="'+key+'"]');if(button)button.classList.remove('off');});
+    }
+    function setView(kind){
+        document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('on',button.dataset.view===kind));
+        const target=new THREE.Vector3(0,dims.height*.42,0),span=Math.max(dims.length,dims.width,dims.height);
+        controls.target.copy(target);camera.up.set(0,1,0);
+        if(kind==='top'){camera.up.set(0,0,-1);camera.position.set(0,target.y+span*2.35,.001);}
+        else if(kind==='front')camera.position.set(0,target.y+dims.height*.55,dims.width*2.5);
+        else camera.position.set(dims.length*.82,target.y+dims.height*.9,dims.width*1.8);
+        controls.update();renderer.render(scene,camera);
+    }
+    function readConfig(detail={}){
+        const attrs=detail.attributes||{},entries=Object.entries(attrs);
+        const get=words=>entries.find(([key])=>words.some(word=>key.toLowerCase().includes(word)))?.[1];
+        dims.length=parseDimension(get(['uzun']))||4.8;
+        dims.width=parseDimension(get(['eni','keng']))||2.4;
+        dims.height=parseDimension(get(['baland']))||1.7;
+        const source=String(get(['xona','bo‘lim','bolim'])||detail.name||'');
+        dims.rooms=Math.max(1,Math.min(8,Number((source.match(/\d+/)||['4'])[0])));
+        const custom=entries.some(([key])=>['eni','keng','uzun','baland'].some(word=>key.toLowerCase().includes(word)));
+        document.getElementById('previewNote').textContent=custom
+            ? 'Admin kiritgan o‘lchamlardan tuzildi. Profil qalinligi va ulanishlar taxminiy.'
+            : 'Demo o‘lcham: 4.8 × 2.4 × 1.7 m, 4 xona. Admin qiymat kiritsa, model shunga moslanadi.';
+        buildCage();setView('default');
+    }
+    document.querySelectorAll('[data-part]').forEach(button=>button.addEventListener('click',()=>{
+        const g=parts[button.dataset.part];if(!g)return;g.visible=!g.visible;button.classList.toggle('off',!g.visible);
+    }));
+    document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
+    window.addEventListener('cage-product-changed',event=>readConfig(event.detail));
+    new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}).observe(host);
+    readConfig();
+    (function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);})();
+</script>
+</body>
+</html>
+
+
+
